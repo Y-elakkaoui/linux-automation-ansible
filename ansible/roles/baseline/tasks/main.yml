@@ -1,0 +1,41 @@
+- name: Grundpakete installieren
+  ansible.builtin.apt:
+    name: [curl, ca-certificates]
+    update_cache: true
+
+- name: Administrator-Konto anlegen
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    shell: /bin/bash
+    groups: sudo
+    append: true
+
+- name: SSH-Verzeichnis des Administrators anlegen
+  ansible.builtin.file:
+    path: "/home/{{ admin_user }}/.ssh"
+    state: directory
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0700"
+
+- name: Öffentlichen Schlüssel des Administrators hinterlegen
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.file', '/root/.ssh/id_ed25519.pub') }}\n"
+    dest: "/home/{{ admin_user }}/.ssh/authorized_keys"
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0600"
+
+- name: SSH absichern
+  ansible.builtin.template:
+    src: sshd-haertung.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-haertung.conf
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: SSH neu laden
+
+- name: Hinweistext bei der Anmeldung
+  ansible.builtin.copy:
+    content: "{{ company_name }}: {{ inventory_hostname }}. Verwaltet mit Ansible, Änderungen von Hand werden überschrieben.\n"
+    dest: /etc/motd
+    mode: "0644"

@@ -1,0 +1,10 @@
+# Von Ansible verwaltet
+server {
+    listen 80 default_server;
+    root /var/www/html;
+    index index.html;
+
+    server_tokens off;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+}

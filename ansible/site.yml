@@ -1,0 +1,6 @@
+- name: Webserver einrichten und absichern
+  hosts: web
+  become: true
+  roles:
+    - baseline
+    - webserver

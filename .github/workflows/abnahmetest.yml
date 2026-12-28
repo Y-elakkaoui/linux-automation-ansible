@@ -1,0 +1,11 @@
+name: Abnahmetest
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash lab.sh test
+        shell: bash

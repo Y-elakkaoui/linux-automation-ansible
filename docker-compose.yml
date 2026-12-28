@@ -1,0 +1,21 @@
+services:
+  control:
+    build:
+      context: .
+      dockerfile: lab/control/Dockerfile
+    volumes:
+      - keys:/keys
+    depends_on: [web1, web2]
+
+  web1: &node
+    build: ./lab/node
+    hostname: web1
+    volumes:
+      - keys:/keys:ro
+
+  web2:
+    <<: *node
+    hostname: web2
+
+volumes:
+  keys:
