@@ -1,0 +1,30 @@
+== 1. Setup
+passed  playbook runs without errors
+== 2. Idempotence
+passed  web1: second run changes nothing
+passed  web2: second run changes nothing
+== 3. Webserver
+passed  web1: page answers with 200
+passed  web1: page shows the server name
+passed  web1: server header without version
+passed  web1: X-Content-Type-Options set
+passed  web1: X-Frame-Options set
+passed  web2: page answers with 200
+passed  web2: page shows the server name
+passed  web2: server header without version
+passed  web2: X-Content-Type-Options set
+passed  web2: X-Frame-Options set
+== 4. SSH
+passed  web1: itadmin can log in with a key
+passed  web1: root login refused
+passed  web1: no password login
+passed  web2: itadmin can log in with a key
+passed  web2: root login refused
+passed  web2: no password login
+== 5. Self-repair after a manual change
+passed  web1: page is gone after the damage
+passed  Ansible reports changes on web1
+passed  web2 stays unchanged
+passed  web1: page is reachable again
+
+23 of 23 checks passed

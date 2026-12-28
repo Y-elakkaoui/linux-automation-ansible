@@ -1,73 +1,73 @@
-# Linux-Server automatisch einrichten mit Ansible
+# Automatic Linux server setup with Ansible
 
-[![Abnahmetest](https://github.com/Y-elakkaoui/linux-automation-ansible/actions/workflows/abnahmetest.yml/badge.svg)](https://github.com/Y-elakkaoui/linux-automation-ansible/actions/workflows/abnahmetest.yml)
+[![Acceptance test](https://github.com/Y-elakkaoui/linux-automation-ansible/actions/workflows/acceptance-test.yml/badge.svg)](https://github.com/Y-elakkaoui/linux-automation-ansible/actions/workflows/acceptance-test.yml)
 
-Aus zwei frischen Debian-Servern werden mit **einem Befehl** zwei gleich eingerichtete, abgesicherte Intranet-Webserver. Ändert jemand etwas von Hand, stellt ein weiterer Lauf den Sollzustand wieder her. Ein automatisierter Abnahmetest mit 23 Prüfungen belegt beides.
+**Language:** English | [Deutsch](README.de.md)
 
-> **Summary (EN):** Two fresh Debian servers become identically configured, hardened nginx intranet servers with one Ansible playbook. A second run changes nothing (idempotence), and a rerun repairs manual damage. 23 automated checks, run locally with Docker and on GitHub Actions. Documentation in German.
+**One command** turns two fresh Debian servers into two identically configured, hardened intranet web servers. If someone changes something by hand, another run restores the intended state. An automated acceptance test with 23 checks proves both.
 
-> **Hinweis:** Das Projekt wurde mit KI-Unterstützung (Claude) aufgebaut und getestet.
+> **Note:** This project was built and tested with AI assistance (Claude).
 
-## Ausgangslage
+## Starting point
 
-Eine Firma richtet jeden Server von Hand ein. Das dauert, jeder Server sieht am Ende etwas anders aus, und niemand weiß genau, was eingestellt wurde. Mit Ansible steht der Sollzustand als Text in Git: nachvollziehbar, wiederholbar und prüfbar.
+A company sets up every server by hand. It takes time, every server ends up a bit different, and nobody knows exactly what was configured. With Ansible, the intended state is text in Git: traceable, repeatable and testable.
 
-## Aufbau
+## Setup
 
 ```text
-  control  (Ansible)  ── SSH mit Schlüssel ──>  web1  (Debian)
-                      ── SSH mit Schlüssel ──>  web2  (Debian)
+  control  (Ansible)  ── SSH with key ──>  web1  (Debian)
+                      ── SSH with key ──>  web2  (Debian)
 ```
 
-Alle drei laufen als Docker-Container. `web1` und `web2` haben zu Beginn nur SSH, sudo und Python.
+All three run as Docker containers. At the start, `web1` and `web2` only have SSH, sudo and Python.
 
-## Was Ansible einrichtet
+## What Ansible sets up
 
-| Rolle | Ergebnis |
+| Role | Result |
 |---|---|
-| [baseline](ansible/roles/baseline/tasks/main.yml) | Grundpakete, Konto `itadmin` mit SSH-Schlüssel, SSH abgesichert (kein root, kein Passwort, nur erlaubte Benutzer), Hinweistext |
-| [webserver](ansible/roles/webserver/tasks/main.yml) | nginx mit Intranet-Seite, Versionsnummer versteckt, zwei Sicherheits-Header |
+| [baseline](ansible/roles/baseline/tasks/main.yml) | Base packages, account `itadmin` with SSH key, hardened SSH (no root, no passwords, only allowed users), login banner |
+| [webserver](ansible/roles/webserver/tasks/main.yml) | nginx with an intranet page, hidden version number, two security headers |
 
-Welche Server dazugehören, steht in [inventory.yml](ansible/inventory.yml). Ein weiterer Server ist eine Zeile dort und ein Dienst in [docker-compose.yml](docker-compose.yml).
+The servers are listed in [inventory.yml](ansible/inventory.yml). Adding one means one line there and one service in [docker-compose.yml](docker-compose.yml).
 
-## Selbst ausprobieren
+## Try it
 
-Benötigt: Docker und eine Bash (Linux, WSL oder Git Bash).
+Needs Docker and a Bash shell (Linux, WSL or Git Bash).
 
 ```bash
-./lab.sh up     # drei Container starten
-./lab.sh run    # Server einrichten
-./lab.sh run    # noch einmal: changed=0
-./lab.sh test   # Abnahmetest (baut das Lab neu auf)
-./lab.sh down   # alles entfernen
+./lab.sh up     # start three containers
+./lab.sh run    # set up the servers
+./lab.sh run    # again: changed=0
+./lab.sh test   # acceptance test (rebuilds the lab)
+./lab.sh down   # remove everything
 ```
 
-## Abnahmetest
+## Acceptance test
 
-[tests/abnahmetest.sh](tests/abnahmetest.sh), Protokoll in [nachweise/abnahmetest.txt](nachweise/abnahmetest.txt).
+[tests/acceptance-test.sh](tests/acceptance-test.sh), log in [evidence/acceptance-test.txt](evidence/acceptance-test.txt).
 
-| Bereich | Geprüft wird | Prüfungen |
+| Area | What is checked | Checks |
 |---|---|---|
-| Einrichtung | Playbook läuft ohne Fehler | 1 |
-| Idempotenz | Zweiter Lauf meldet `changed=0` | 2 |
-| Webserver | Seite erreichbar, richtiger Name, keine Version, Sicherheits-Header | 10 |
-| SSH | Schlüssel geht, root und Passwort werden abgelehnt | 6 |
-| Selbstheilung | Seite gelöscht und nginx gestoppt, ein Lauf repariert nur den betroffenen Server | 4 |
+| Setup | Playbook runs without errors | 1 |
+| Idempotence | Second run reports `changed=0` | 2 |
+| Web server | Page reachable, right name, no version, security headers | 10 |
+| SSH | Key works, root and passwords are refused | 6 |
+| Self-repair | Page deleted and nginx stopped, one run repairs only the affected server | 4 |
 
-## Was ich dabei gelernt habe
+## Lessons learned
 
-- **Zwischenspeicher:** Der erste Lauf fand das Paket `curl` nicht. `cache_valid_time` übersprang `apt update`, obwohl das frische Image noch keine Paketlisten hatte.
-- **Tests müssen auch scheitern können:** Damals „bestanden“ 8 von 23 Prüfungen, obwohl gar nichts eingerichtet war, weil zum Beispiel „root wird abgelehnt“ auch auf einem kaputten Server stimmt. Jetzt prüft jeder Test auf die richtige Antwort, nicht nur auf das Ausbleiben einer falschen.
+- **Caching:** the first run could not find the `curl` package. `cache_valid_time` skipped `apt update` although the fresh image had no package lists yet.
+- **Tests must be able to fail:** at that point 8 of 23 checks "passed" although nothing was set up, because for example "root is refused" is also true on a broken server. Now every test checks for the right answer, not only for the absence of a wrong one.
 
-## Grenzen
+## Limits
 
-- **Container statt VMs:** Ohne systemd lädt ein kleiner Handler SSH per Signal neu. Auf echten Servern nimmt man dafür das Modul `service`.
-- **Keine Firewall** und keine automatischen Updates.
-- **Nur HTTP:** Für ein echtes Intranet gehört TLS dazu.
-- **Kontoschlüssel:** `itadmin` bekommt im Lab denselben Schlüssel wie Ansible. In einer Firma hat jede Person ihren eigenen.
+- **Containers instead of VMs:** without systemd, a small handler reloads SSH by signal. On real servers, use the `service` module.
+- **No firewall** and no automatic updates.
+- **HTTP only:** a real intranet needs TLS.
+- **Account key:** in the lab, `itadmin` gets the same key as Ansible. In a company, everyone has their own.
 
-## Nächste Schritte
+## Next steps
 
-1. Firewall-Rolle mit nftables auf echten VMs
-2. TLS mit eigener Zertifizierungsstelle
-3. Kennwörter und Schlüssel mit Ansible Vault verwalten
+1. A firewall role with nftables on real VMs
+2. TLS with an own certificate authority
+3. Manage passwords and keys with Ansible Vault

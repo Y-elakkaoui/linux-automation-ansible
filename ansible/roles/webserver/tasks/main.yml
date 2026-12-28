@@ -1,25 +1,25 @@
-- name: nginx installieren
+- name: Install nginx
   ansible.builtin.apt:
     name: nginx
 
-- name: Website-Konfiguration schreiben
+- name: Write the site configuration
   ansible.builtin.template:
     src: site.conf.j2
     dest: /etc/nginx/sites-available/default
     mode: "0644"
-  notify: nginx neu laden
+  notify: Reload nginx
 
-- name: Intranet-Seite schreiben
+- name: Write the intranet page
   ansible.builtin.template:
     src: index.html.j2
     dest: /var/www/html/index.html
     mode: "0644"
 
-- name: Konfiguration prüfen
+- name: Check the configuration
   ansible.builtin.command: nginx -t
   changed_when: false
 
-- name: nginx läuft
+- name: Ensure nginx is running
   ansible.builtin.service:
     name: nginx
     state: started

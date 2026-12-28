@@ -1,4 +1,4 @@
-- name: Webserver einrichten und absichern
+- name: Set up and harden web servers
   hosts: web
   become: true
   roles:

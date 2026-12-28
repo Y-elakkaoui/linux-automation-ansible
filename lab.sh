@@ -6,7 +6,7 @@ export MSYS_NO_PATHCONV=1
 case "${1:-}" in
   up)   docker compose up -d --build ;;
   run)  docker compose exec -T control ansible-playbook site.yml ;;
-  test) mkdir -p nachweise; bash tests/abnahmetest.sh | tee nachweise/abnahmetest.txt ;;
+  test) mkdir -p evidence; bash tests/acceptance-test.sh | tee evidence/acceptance-test.txt ;;
   down) docker compose down -v ;;
-  *)    echo "Aufruf: ./lab.sh up|run|test|down"; exit 1 ;;
+  *)    echo "Usage: ./lab.sh up|run|test|down"; exit 1 ;;
 esac

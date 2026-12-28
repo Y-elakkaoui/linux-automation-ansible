@@ -1,5 +1,5 @@
-# Die Container haben kein systemd: sshd liest seine Konfiguration bei SIGHUP neu.
-# Auf einem echten Server: ansible.builtin.service mit name=ssh und state=reloaded.
-- name: SSH neu laden
+# The containers have no systemd: sshd rereads its configuration on SIGHUP.
+# On a real server: ansible.builtin.service with name=ssh and state=reloaded.
+- name: Reload SSH
   ansible.builtin.shell: kill -HUP "$(cat /run/sshd.pid)"
   changed_when: true
